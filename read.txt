@@ -1,0 +1,9 @@
+UFO CLIPPING LAB — UNIVERSAL
+
+1. Extract the entire ZIP archive.
+2. Open the "UFO Clipping Lab" folder.
+3. Double-click "Open_UFO.bat".
+4. On first launch, Python, dependencies, and FFmpeg are set up automatically when needed.
+5. Keep the "UFO Core" folder next to the BAT file.
+
+Do not run the BAT file from inside the ZIP archive. Extract the files first.

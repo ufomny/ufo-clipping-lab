@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UFO Clipping Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🎬%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/app.css?v=1.6.2">
+</head>
+<body>
+<script>if (/[?&]trabajo=/.test(location.search)) document.body.classList.add("abriendo");</script>
+<header class="top">
+  <div class="logo"><span class="logo-ico">🎬</span><div><b>Clip Factory</b><small>UFO · UNIVERSAL CLIPPING LAB</small></div></div>
+  <nav class="nav-app" id="nav-app">
+    <button type="button" data-app="fabrica" class="activo" >🎬 Factory</button>
+    <button type="button" data-app="ingresos">💰 Earnings</button>
+  </nav>
+  <nav class="pasos" id="pasos-fabrica">
+    <button type="button" class="paso activo" data-ir="1"><i>1</i>Choose a stream</button>
+    <span class="linea"></span>
+    <button type="button" class="paso" data-ir="2"><i>2</i>Generate clips</button>
+    <span class="linea"></span>
+    <button type="button" class="paso" data-ir="3"><i>3</i>Review</button>
+  </nav>
+  <div class="top-der">
+    <span id="pill-ia" class="pill">AI: Free</span>
+    <button type="button" id="btn-ajustes" class="btn ghost">⚙️ Settings</button>
+  </div>
+</header>
+
+<main id="app-fabrica">
+  <!-- PASO 1 -->
+  <section id="vista-1" class="vista activa">
+    <div class="hero">
+      <h1>Turn hours of footage into <span class="grad">ready-to-post vertical clips</span></h1>
+      <p>Turn livestreams, podcasts, gaming sessions, sports, interviews, and any kind of content into vertical clips. Set your topic and let AI find the moments that matter.</p>
+      <div class="entrada">
+        <input id="url" placeholder="Paste a stream or video URL (YouTube, Twitch, or Kick)…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button type="button" id="btn-generar" class="btn primario grande">⚡ Generate clips</button>
+      </div>
+      <div class="abrir-stream-wrap">
+        <a id="btn-abrir-stream" class="abrir-stream oculto" href="#" target="_blank" rel="noopener">Open source ↗</a>
+      </div>
+      <div class="o">or</div>
+      <button type="button" id="btn-buscar" class="btn buscar">🔎 Discover content</button>
+      <div id="deps" class="deps"></div>
+    </div>
+
+    <section class="brief-ufo">
+      <div class="brief-head"><span>✦ UFO CLIPPING BRIEF</span><small>Customize each batch</small></div>
+      <label for="tema-clipping">What is this content about?</label>
+      <input id="tema-clipping" maxlength="1500" placeholder="e.g. business podcast, football, gaming, current events…">
+      <label for="buscar-clipping">What moments should be selected?</label>
+      <textarea id="buscar-clipping" rows="2" maxlength="1500" placeholder="e.g. controversial opinions, practical tips, goals, reactions, stories…"></textarea>
+      <label for="evitar-clipping">What should be avoided?</label>
+      <textarea id="evitar-clipping" rows="2" maxlength="1500" placeholder="e.g. greetings, ads, breaks, irrelevant conversations…"></textarea>
+      <p>AI will use this brief to select moments and write hooks, titles, and captions.</p>
+    </section>
+
+    <div class="opciones">
+      <div class="op">
+        <label>Number of clips: <b id="txt-num">4</b></label>
+        <input type="range" id="op-num" min="1" max="25" value="4">
+        <label class="mt">Clip duration</label>
+        <div class="chips" id="op-dur">
+          <button type="button" data-v="20">20 s</button><button type="button" data-v="30" class="activo">30 s</button><button type="button" data-v="45">45 s</button><button type="button" data-v="60">60 s</button>
+        </div>
+      </div>
+      <div class="op">
+        <label>Which section should be analyzed?</label>
+        <div class="chips" id="op-min">
+          <button type="button" data-v="0" class="activo">All</button><button type="button" data-v="30">30 min</button><button type="button" data-v="60">1 h</button><button type="button" data-v="120">2 h</button><button type="button" data-v="tramo">Custom range</button>
+        </div>
+        <div id="tramo" class="tramo oculto">
+          <label>From minute <input id="tramo-desde" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+          <label>to minute <input id="tramo-hasta" type="number" min="1" step="1" inputmode="numeric" value="30"></label>
+          <small id="tramo-aviso" class="tramo-aviso"></small>
+        </div>
+        <div id="op-ia-bloque">
+        <label>AI selection and writing</label>
+        <div class="chips" id="op-ia"><button type="button" class="activo" data-v="local">Free</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="resultados-wrap" class="oculto">
+      <div class="titulo-sec"><h2 id="res-titulo">Search results</h2>
+        <div class="busq"><input id="q" value="stream" autocomplete="off" spellcheck="false"><select id="periodo"><option value="hoy">Today</option><option value="semana">This week</option></select><button type="button" id="btn-rebuscar" class="btn ghost">Search</button></div>
+      </div>
+      <div id="resultados" class="grid-streams"></div>
+    </div>
+
+    <div id="historial-wrap">
+      <div class="titulo-sec"><h2>Clip history</h2></div>
+      <div id="historial" class="historial"></div>
+    </div>
+  </section>
+
+  <!-- PASO 2 -->
+  <section id="vista-2" class="vista">
+    <div class="trabajo-card">
+      <img id="t-mini" class="oculto" alt="">
+      <div>
+        <small id="t-canal"></small>
+        <h2 id="t-titulo">Preparing…</h2>
+        <p id="t-msg" class="muted"></p>
+      </div>
+    </div>
+    <div class="fases" id="fases"></div>
+    <div class="barra"><div id="barra"></div></div>
+    <div class="barra-txt"><span id="pct">0 %</span><span id="crono">0:00</span></div>
+    <div id="avisos"></div>
+    <div id="previa" class="feed mini-feed"></div>
+    <div class="centro fila-acciones-paso">
+      <button type="button" id="btn-cancelar" class="btn ghost oculto">✋ Cancel</button>
+      <button type="button" id="btn-volver-1" class="btn ghost">← Change source</button>
+      <button type="button" id="btn-ver-clips" class="btn primario oculto">View clips ➜</button>
+    </div>
+  </section>
+
+  <!-- PASO 3 -->
+  <section id="vista-3" class="vista">
+    <div class="titulo-sec">
+      <div><h2 id="f-titulo">Your clips</h2><p class="muted" id="f-sub"></p></div>
+      <div class="feed-acc">
+        <button type="button" id="btn-zip-aprobados" class="btn ghost oculto">⬇️ Download approved (.zip)</button>
+        <div class="tabs" id="filtros">
+          <button type="button" data-f="todos" class="activo">Alls</button>
+          <button type="button" data-f="pendiente">Needs review</button>
+          <button type="button" data-f="aprobado">Approved</button>
+          <button type="button" data-f="descartado">Discarded</button>
+        </div>
+      </div>
+    </div>
+    <div id="feed" class="feed"></div>
+  </section>
+</main>
+
+
+<!-- INGRESOS (dashboard; la config vive en Ajustes) -->
+<main id="app-ingresos" class="oculto">
+  <div class="dash-top">
+    <div>
+      <h1>Earnings</h1>
+      <p class="muted" id="ing-sub">Estimated earnings based on new views since you added your accounts and your rate.</p>
+    </div>
+    <div class="dash-acc">
+      <span class="badge-tarifa" id="ing-badge"></span>
+      <button type="button" id="btn-ing-recargar" class="btn ghost">↻ Refresh views</button>
+    </div>
+  </div>
+  <div id="ing-vacio" class="vacio elegante oculto">
+    <b>No accounts being tracked yet</b>
+    <p>In Settings, set your rate per 1,000 views and add your account links (YouTube, TikTok, or Instagram).</p>
+    <button type="button" id="btn-ing-vacio" class="btn primario">⚙ Set up accounts and rates</button>
+  </div>
+  <div id="ing-cuerpo">
+    <div class="dash" id="ing-dash"></div>
+    <div class="panel graf-panel">
+      <div class="graf-cab">
+        <h3>Trends</h3>
+        <div class="chips" id="ing-graf-metrica">
+          <button type="button" data-v="ingresos" class="activo">Ingresos</button>
+          <button type="button" data-v="visitas">Views</button>
+        </div>
+      </div>
+      <div id="ing-graf"></div>
+    </div>
+    <div class="panel">
+      <h3>Performance</h3>
+      <div id="ing-lista" class="ing-tabla"></div>
+    </div>
+  </div>
+</main>
+
+<!-- AJUSTES (IA + ingresos) -->
+<aside id="ajustes" class="cajon">
+  <div class="cajon-cab"><h2>⚙️ Settings</h2><button type="button" class="btn ghost" data-cerrar>✕</button></div>
+  <h3>Choose your AI provider</h3>
+  <div id="prov"></div>
+  <div id="prov-detalle"></div>
+  <label>Hook and caption language</label>
+  <div class="chips" id="aj-idioma"><button type="button" data-v="es">Spanish</button><button type="button" data-v="en" class="activo">English</button></div>
+  <small class="muted">English is recommended for broader campaign reach.</small>
+  <label class="check"><input type="checkbox" id="aj-subs" checked> Viral-style subtitles (word by word)</label>
+
+  <div id="aj-ingresos" class="aj-bloque">
+    <h3>Earnings and accounts</h3>
+    <p class="muted">Your rate is only used to estimate potential earnings. It is stored on your computer.</p>
+    <label>Rate per 1,000 views</label>
+    <div class="cpm-fila">
+      <input id="aj-cpm" type="text" inputmode="decimal" autocomplete="off" value="1,50" aria-label="Rate per 1,000 views">
+      <div class="chips" id="aj-moneda">
+        <button type="button" data-v="USD" class="activo">$</button>
+        <button type="button" data-v="EUR">€</button>
+      </div>
+    </div>
+    <small class="muted">Example: $1.50 per 1,000 views (common in many clipping campaigns).</small>
+    <label>My accounts</label>
+    <div class="entrada aj-ing-add">
+      <input id="aj-ing-url" placeholder="https://www.youtube.com/@tu-cuenta  o  https://youtu.be/…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="button" id="btn-aj-ing-add" class="btn">＋ Add</button>
+    </div>
+    <div id="aj-ig-conectar"></div>
+    <div id="aj-ing-lista" class="aj-ing-lista"></div>
+  </div>
+  <div class="cajon-pie"><button type="button" id="btn-guardar" class="btn primario">Save settings</button></div>
+</aside>
+<div id="velo" class="velo"></div>
+
+<div id="modal-campana" class="modal oculto" role="dialog" aria-labelledby="titulo-campana" aria-modal="true">
+  <div class="modal-caja">
+    <button type="button" class="btn ghost cerrar" id="btn-cerrar-campana" aria-label="Cerrar">✕</button>
+    <h2 id="titulo-campana">Clip ready for the campaign</h2>
+    <p class="muted">The video is downloading and the caption has been copied to your clipboard. Post it to your platform and submit the link to Content Rewards within 30 minutes.</p>
+    <div class="cuenta-atras"><span id="cuenta">30:00</span><small>to submit it to the campaign</small></div>
+    <ol class="mini-pasos">
+      <li>Open your campaign on Content Rewards (formerly Whop).</li>
+      <li>Click <b>Submit clip</b> and paste the link.</li>
+      <li>Your account must be connected <b>inside Content Rewards</b>.</li>
+    </ol>
+    <p class="muted"><b>One clip, one account.</b> If you post the same video on multiple accounts, Instagram and TikTok may detect it as a duplicate, and later uploads may receive very few views. Use a different clip for each account.</p>
+    <a class="btn primario grande" href="https://contentrewards.com/c/discover" target="_blank" rel="noopener">Open Content Rewards ➜</a>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<div id="fabrica-cerrada" class="fabrica-cerrada oculto" role="alertdialog" aria-live="assertive">
+  <div class="caja"><h2>The clip factory has closed</h2>
+    <p>The launcher window (opened by double-clicking “Open_UFO.bat”) has been closed, so the clip factory has stopped.</p>
+    <p>To continue, double-click “Open_UFO.bat” again and wait for this page to reopen. Your clips and settings are still saved.</p>
+    <small class="muted">This page will reload automatically when you reopen the app.</small></div>
+</div>
+<script src="/static/app.js?v=1.6.2"></script>
+</body>
+</html>
